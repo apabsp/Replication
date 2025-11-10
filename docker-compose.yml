@@ -1,0 +1,44 @@
+services:
+  # Réplica 1
+  app1:
+    build: ./app
+    container_name: replica_1
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Réplica 2
+  app2:
+    build: ./app
+    container_name: replica_2
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Réplica 3
+  app3:
+    build: ./app
+    container_name: replica_3
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Nginx (Load Balancer)
+  nginx:
+    image: nginx:alpine
+    container_name: load_balancer
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app1
+      - app2
+      - app3
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
